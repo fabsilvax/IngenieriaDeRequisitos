@@ -10,7 +10,8 @@ from docx.shared import Cm, Pt, RGBColor
 
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 PLANTILLA = os.path.join(RAIZ, 'NuestrosAvances', 'DocumentoDeVision', 'Documento de Visión Corrección Comando.docx')
-DIAG = os.path.join(RAIZ, 'DiseñoSRS', 'Diagramas')
+SUBDIR = os.environ.get('TV_SUBDIR', '')  # '' = versión Ultimate; 'Gratuita' = versión con licencias gratuitas
+DIAG = os.path.join(RAIZ, 'DiseñoSRS', SUBDIR, 'Diagramas')
 ENLACES = json.load(open(os.path.join(DIAG, 'enlaces.json'), encoding='utf-8'))
 MORADO, MORADO_T = '9900FF', 'EFDCFF'
 ANCHO_TEXTO = 15.0  # cm

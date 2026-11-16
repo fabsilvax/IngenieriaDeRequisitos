@@ -3,7 +3,7 @@
 Uso: python -I pagina_render.py <carpeta_salida>; luego servir la carpeta y capturar cada '#dN svg'."""
 import glob, html, json, os, sys
 
-base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Diagramas')
+base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', os.environ.get('TV_SUBDIR', ''), 'Diagramas')
 out = sys.argv[1]
 parts = []
 for i, f in enumerate(sorted(glob.glob(os.path.join(base, '*.drawio')))):

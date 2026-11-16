@@ -64,4 +64,16 @@ REF = {
     'iso9126': ('International Organization for Standardization. (2001). *Software engineering — Product quality — Part 1: '
                 'Quality model* (ISO/IEC Standard No. 9126-1:2001).', None),
     'uml': ('Object Management Group. (2017). *OMG Unified Modeling Language* (Versión 2.5.1).', 'https://www.omg.org/spec/UML/2.5.1'),
+    'simlab_collab': ('SimLab Soft. (s. f.-f). *VR collaboration software: Multi-user virtual reality platform*.',
+                      'https://www.simlab-soft.com/3d-products/simlab-vr-collaboration.aspx'),
+    'simlab_video': ('SimLab Soft. (s. f.-g). *VR Collaboration* [Video]. YouTube.', 'https://www.youtube.com/watch?v=WZKP-HDqyXw'),
+    'simlab_free': ('SimLab Soft. (2023). *Comparison of SimLab VR Studio Free and Pro editions*. SimLab Soft Blog.',
+                    'https://www.simlab-soft.com/blog/comparison-of-simlab-vr-studio-free-and-pro-editions/'),
+    'simlab_licencia': ('SimLab Soft. (s. f.-h). *VR Studio licensing instructions*.',
+                        'https://www.simlab-soft.com/simlab-vrstudio-license-steps.aspx'),
+    'quest_viewer': ('SimLab Soft. (s. f.-i). *SimLab VR Viewer for Meta Quest devices*.',
+                     'https://www.simlab-soft.com/technologies/simlab-oculus-quest.aspx'),
+    'quest_grabar': ('Pantallazo.es. (s. f.). *Grabar pantalla en Meta Oculus Quest*.', 'https://www.pantallazo.es/grabar-pantalla/meta-oculus-quest'),
+    'quest_transfer': ('Meta. (s. f.). *Transferir contenido multimedia de las gafas Meta Quest al ordenador*.',
+                       'https://www.meta.com/es-es/help/quest/308605304163937/'),
 }
