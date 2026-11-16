@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toga Virtual · Puente</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { --morado:#7757EE; --morado-t:#EFDCFF; --lima:#E3ED58; --texto:#222; --suave:#555; --fondo:#fff; --tarjeta:#FBFAFF; --borde:#d9d0fb; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --texto:#eee; --suave:#bbb; --fondo:#16131f; --tarjeta:#211c33; --borde:#3d3460; --morado-t:#2e2550; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:Poppins, sans-serif; background:var(--fondo); color:var(--texto); }
+  header { background:var(--morado); color:#fff; padding:20px 16px; }
+  header h1 { font-family:'Libre Baskerville', serif; margin:0; font-size:1.5rem; }
+  header p { margin:4px 0 0; opacity:.9; font-size:.9rem; }
+  main { max-width:1000px; margin:0 auto; padding:16px; display:grid; gap:16px; grid-template-columns:1fr; }
+  @media (min-width: 860px) { main { grid-template-columns:1fr 1fr; } }
+  section { background:var(--tarjeta); border:1px solid var(--borde); border-radius:12px; padding:16px; }
+  h2 { font-size:1rem; margin:0 0 10px; color:var(--morado); }
+  label { display:block; font-size:.85rem; margin:8px 0 2px; color:var(--suave); }
+  input, select { width:100%; padding:8px; border-radius:8px; border:1px solid var(--borde); background:var(--fondo); color:var(--texto); font:inherit; }
+  .fila { display:grid; grid-template-columns: 1fr 70px 90px; gap:8px; align-items:center; font-size:.85rem; }
+  .fila + .fila { margin-top:6px; }
+  .tag { display:inline-block; font-size:.72rem; padding:2px 8px; border-radius:20px; background:var(--morado-t); border:1px solid var(--morado); margin-right:4px; }
+  .tag.s { background:#F6F9C8; border-color:#9AA61B; color:#222; }
+  .grande { font-size:2.2rem; font-weight:600; }
+  .ok { color:#1b8a3a; } .no { color:#c0392b; }
+  .cert { border:2px solid var(--morado); border-radius:12px; padding:16px; background:linear-gradient(135deg, var(--morado-t), var(--fondo)); }
+  .cert h3 { font-family:'Libre Baskerville', serif; margin:0 0 6px; }
+  a.boton { display:inline-block; margin-top:12px; background:#0a66c2; color:#fff; padding:10px 16px; border-radius:24px; text-decoration:none; font-weight:600; }
+  pre { background:var(--fondo); border:1px solid var(--borde); border-radius:8px; padding:10px; font-size:.72rem; overflow:auto; max-height:240px; }
+  .nota { font-size:.78rem; color:var(--suave); }
+  .ancho { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Toga Virtual</h1>
+  <p>Demostración del puente: resultado del simulacro → certificado → «Agregar al perfil» de LinkedIn</p>
+</header>
+<main>
+  <section>
+    <h2>1. Simulacro (SimLab + juez con IA)</h2>
+    <label for="nombre">Estudiante</label>
+    <input id="nombre" value="Estudiante del piloto">
+    <label for="caso">Caso</label>
+    <select id="caso">
+      <option value="Penal|Robo agravado: audiencia preliminar">Penal · Robo agravado: audiencia preliminar</option>
+      <option value="Civil|Incumplimiento de contrato de arrendamiento">Civil · Incumplimiento de contrato de arrendamiento</option>
+      <option value="Mercantil|Cobro de letra de cambio">Mercantil · Cobro de letra de cambio</option>
+      <option value="Laboral|Despido injustificado">Laboral · Despido injustificado</option>
+    </select>
+    <label for="rol">Rol</label>
+    <select id="rol"><option>Acusación / demandante</option><option>Defensa / demandado</option></select>
+    <p class="nota" style="margin-top:12px"><span class="tag">[A] juez IA</span> puntaje 0–20 &nbsp; <span class="tag s">[S] compañeros</span> estrellas 1–5</p>
+    <div id="criterios"></div>
+  </section>
+
+  <section>
+    <h2>2. Evaluación consolidada (TalentLMS recibe por xAPI)</h2>
+    <div class="grande" id="total">–</div>
+    <div id="estado"></div>
+    <p class="nota">Puntaje = 70 % juez con IA + 30 % coevaluación. Aprueba con 70/100 o más (RF10, RF12).</p>
+    <p id="recom"></p>
+    <h2 style="margin-top:14px">Enunciado xAPI enviado por SimLab</h2>
+    <pre id="xapi"></pre>
+  </section>
+
+  <section class="ancho">
+    <h2>3. Certificado y LinkedIn</h2>
+    <div id="cert"></div>
+    <p class="nota">El enlace usa el formulario oficial «Agregar al perfil» de LinkedIn (startTask=CERTIFICATION_NAME). LinkedIn pide
+      iniciar sesión y el estudiante confirma antes de guardar: el sistema prepara todo y la persona autoriza (RF13, RNF07).</p>
+  </section>
+</main>
+<script>
+const CRITERIOS = ['Estructura del alegato', 'Fundamento legal', 'Técnica de interrogatorio', 'Manejo de objeciones', 'Oratoria'];
+const INICIAL = [16, 13, 15, 11, 17];
+const contenedor = document.getElementById('criterios');
+CRITERIOS.forEach((c, i) => {
+  const f = document.createElement('div');
+  f.className = 'fila';
+  f.innerHTML = `<span>${c}</span>
+    <input type="number" min="0" max="20" value="${INICIAL[i]}" data-juez="${i}" aria-label="Puntaje del juez: ${c}">
+    <select data-par="${i}" aria-label="Estrellas de los compañeros: ${c}">${[1,2,3,4,5].map(n => `<option ${n===4?'selected':''}>${n}</option>`).join('')}</select>`;
+  contenedor.appendChild(f);
+});
+
+function idCert(texto) {
+  let h = 0;
+  for (const ch of texto) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return 'TV-' + h.toString(36).toUpperCase().padStart(7, '0');
+}
+
+function calcular() {
+  const juez = [...document.querySelectorAll('[data-juez]')].map(e => Math.max(0, Math.min(20, +e.value || 0)));
+  const pares = [...document.querySelectorAll('[data-par]')].map(e => +e.value);
+  const totalJuez = juez.reduce((a, b) => a + b, 0);                       // 0–100
+  const totalPares = pares.reduce((a, b) => a + b * 4, 0);                 // 5 criterios × 20
+  const total = Math.round((0.7 * totalJuez + 0.3 * totalPares) * 10) / 10;
+  const aprobado = total >= 70;
+  const [area, caso] = document.getElementById('caso').value.split('|');
+  const rol = document.getElementById('rol').value;
+  const nombre = document.getElementById('nombre').value.trim() || 'Estudiante';
+  const porCriterio = juez.map((j, i) => 0.7 * j + 0.3 * pares[i] * 4);
+  const debil = porCriterio.indexOf(Math.min(...porCriterio));
+
+  document.getElementById('total').textContent = `${total.toString().replace('.', ',')} / 100`;
+  document.getElementById('estado').innerHTML = aprobado
+    ? '<strong class="ok">Aprobado: se emite el certificado automáticamente</strong>'
+    : '<strong class="no">No aprobado: se recomienda repetir el simulacro</strong>';
+  document.getElementById('recom').innerHTML =
+    `<span class="tag">[A] Recomendación</span> Reforzar <strong>${CRITERIOS[debil]}</strong> con otro caso de ${area.toLowerCase()} (RF15).`;
+
+  const hoy = new Date();
+  const enunciado = {
+    actor: { name: nombre, mbox: 'mailto:estudiante@ejemplo.com' },
+    verb: { id: aprobado ? 'http://adlnet.gov/expapi/verbs/passed' : 'http://adlnet.gov/expapi/verbs/failed', display: { 'es': aprobado ? 'aprobó' : 'no aprobó' } },
+    object: { id: 'https://togavirtual.example/casos/' + encodeURIComponent(caso), definition: { name: { 'es': `${area}: ${caso}` } } },
+    result: { score: { scaled: +(total / 100).toFixed(3), raw: total, min: 0, max: 100 }, success: aprobado, completion: true,
+              extensions: { 'https://togavirtual.example/rol': rol, 'https://togavirtual.example/criterios': Object.fromEntries(CRITERIOS.map((c, i) => [c, +porCriterio[i].toFixed(1)])) } },
+    timestamp: hoy.toISOString()
+  };
+  document.getElementById('xapi').textContent = JSON.stringify(enunciado, null, 2);
+
+  const cert = document.getElementById('cert');
+  if (!aprobado) {
+    cert.innerHTML = '<p>No se emite certificado. El estudiante revisa la retroalimentación y vuelve a practicar.</p>';
+    return;
+  }
+  const nombreCert = `Simulacro de audiencia ${area} – ${rol}`;
+  const id = idCert(nombre + caso + rol + hoy.toDateString());
+  const urlVerif = 'https://togavirtual.example/verificar/' + id;
+  const params = new URLSearchParams({
+    startTask: 'CERTIFICATION_NAME', name: nombreCert, organizationName: 'Toga Virtual',
+    issueYear: hoy.getFullYear(), issueMonth: hoy.getMonth() + 1, certId: id, certUrl: urlVerif
+  });
+  const url = 'https://www.linkedin.com/profile/add?' + params.toString();
+  cert.innerHTML = `<div class="cert">
+      <span class="tag">[A] Emitido automáticamente</span>
+      <h3>${nombreCert}</h3>
+      <div>Otorgado a <strong>${nombre}</strong> · Caso: ${caso}</div>
+      <div>Puntaje: <strong>${total.toString().replace('.', ',')}/100</strong> · Fecha: ${hoy.toLocaleDateString('es')} · ID: <code>${id}</code></div>
+      <a class="boton" href="${url}" target="_blank" rel="noopener">Agregar a mi perfil de LinkedIn</a>
+      <p class="nota">Enlace generado:<br><code style="word-break:break-all">${url}</code></p>
+    </div>`;
+}
+document.querySelectorAll('input, select').forEach(e => e.addEventListener('input', calcular));
+calcular();
+</script>
+</body>
+</html>
